@@ -29,8 +29,6 @@ def main():
     from rc13.verify import run_gate
     from rc13.native import NATIVE
     result=run_gate()
-    invoke([sys.executable,"-m","unittest","discover","-s","native_tests","-v"])
-    result["batch_gate"]="PASS"
     result.update(platform=platform.platform(),machine=platform.machine(),python=platform.python_version(),
                   elapsed_seconds=round(time.monotonic()-start,3),rustc=rust_version.strip(),
                   native_sha256=hashlib.sha256(NATIVE.read_bytes()).hexdigest(),
@@ -39,8 +37,8 @@ def main():
     invoke([sys.executable,"-m","rc13","demo"])
     path=ROOT/"evidence"
     path.mkdir(exist_ok=True)
-    (path/("RC13_DEV02_DELIVERY1_"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json")).write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
-    print("RC13 DEV-02 Delivery 1 PASS — DEV-01 and serial batch gates; no RC12/production promotion.")
+    (path/("RC13_DEV01_"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json")).write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+    print("RC13-DEV-01 PASS — synthetic workload only; no RC12/production promotion.")
 
 if __name__=="__main__":
     try: main()
