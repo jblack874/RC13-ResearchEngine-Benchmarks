@@ -1,0 +1,10 @@
+[package]
+name = "rc13-kernel"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "RC13 synthetic exact-graph research kernel"
+publish = false
+
+[profile.release]
+overflow-checks = true
