@@ -6,12 +6,13 @@ from collections import Counter
 from pins import PINS
 import tempfile
 repo=Path(__file__).resolve().parents[1]
-base=Path(tempfile.mkdtemp(prefix="rc13-",dir=repo.parent))
-print("Local run directory",base,flush=True)
-shutil.copyfile(repo/'WORKLOADS.md',base/'WORKLOADS.md')
-e=base/'return'
-e.mkdir(exist_ok=True)
-roots={'ChatGPT':base/'A'/'RC13','Claude':base/'B'/'RC13_Claude'}
+if __name__=='__main__':
+    base=Path(tempfile.mkdtemp(prefix="rc13-",dir=repo.parent))
+    print("Local run directory",base,flush=True)
+    shutil.copyfile(repo/'WORKLOADS.md',base/'WORKLOADS.md')
+    e=base/'return'
+    e.mkdir(exist_ok=True)
+    roots={'ChatGPT':base/'A'/'RC13','Claude':base/'B'/'RC13_Claude'}
 packages=PINS
 py=sys.executable
 report={'packages':packages,'gates':{},'trials':[],'failures':[],'python':sys.version,'machine':platform.machine(),'cores':os.cpu_count(),'platform':platform.platform(),'started_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())}

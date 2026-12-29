@@ -82,12 +82,12 @@ def verify_rows(src,rows,expected):
         else:require(w is None,'Unexpected witness')
         counts[s]+=1;nodes+=m
     return dict(counts),nodes
-def reconcile(base,out):
+def reconcile(base,out,archive=None):
     roots={'ChatGPT':base/'A'/'RC13','Claude':base/'B'/'RC13_Claude'}
     for name,root in roots.items():
         out[name+'_source_files']=verify_tree(name,root)
         print('PASS source',name,out[name+'_source_files'],flush=True)
-    archive=base/'PRIVATE_RC13_D1_RESULTS.zip'
+    archive=archive or base/'PRIVATE_RC13_D1_RESULTS.zip'
     out['archive_sha256']=filehash(archive)
     with zipfile.ZipFile(archive) as z:
         out['members']=manifest(z,'SHA256SUMS.txt')
@@ -133,7 +133,7 @@ def reconcile(base,out):
 if __name__=='__main__':
     result={'baseline':BASELINE,'engine_commits':PINS,'harness':git('rev-parse','HEAD').decode().strip(),'status':'HOLD'}
     try:
-        reconcile(Path(sys.argv[1]),result)
+        reconcile(Path(sys.argv[1]),result,Path(sys.argv[3]) if len(sys.argv)>3 else None)
         result['status']='PASS'
     except Exception as exc:
         result['error']=str(exc);traceback.print_exc()
