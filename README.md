@@ -77,14 +77,37 @@ flowchart TD
 
 ## Results
 
-**Preliminary serial measurements** from two completed trials per engine on a Snapdragon X Windows ARM64 host. Each trial processed the same 288,000 public jobs, including Python startup and file I/O.
+**Delivery 1 acceptance: PASS — completed December 29, 2026.** The resumed comparison retained four validated trials and completed the remaining eleven. The measured host was a 10-core Snapdragon X X1P64100 running Windows 11 ARM64. The recorded Rust toolchain targeted `aarch64-pc-windows-msvc` (Rust 1.101.0); the Python 3.14.7 orchestration interpreter identified itself as AMD64.
 
-| Engine | Trial 1 | Trial 2 | Mean | Observed peak process-tree commit |
-|---|---:|---:|---:|---:|
-| ChatGPT D1 | 162.0974 s | 156.5632 s | 159.3303 s | 27.82–28.08 MiB |
-| Claude D1 | 4.7834 s | 5.0114 s | 4.8974 s | 28.91–29.26 MiB |
+### Identical-workload comparison
 
-Each completed trial reported 228,504 feasible and 59,496 exhausted jobs, zero holds and zero detected errors. The run was interrupted before five repeats. These means describe the completed sample only. A four-worker head-to-head comparison remains unavailable because the serial engine supports one worker.
+Each timed trial processed 288,000 public jobs (18,000 graphs, 72,000 distinct decision jobs repeated four times). Figures are medians of five trials per configuration, including Python startup, native execution and file I/O. Lower wall time is better.
+
+| Metric | ChatGPT D1 (1 worker) | Claude D1 (1 worker) | Claude D1 (4 workers) |
+|---|---:|---:|---:|
+| Completed trials | 5/5 | 5/5 | 5/5 |
+| Solved per trial | 288,000 | 288,000 | 288,000 |
+| FOUND / EXHAUSTED | 228,504 / 59,496 | 228,504 / 59,496 | 228,504 / 59,496 |
+| Wrong / HOLD_BUDGET | 0 / 0 | 0 / 0 | 0 / 0 |
+| Median wall time | 162.0974 s | 4.7834 s | **1.4782 s** |
+| Wall time range | 138.2375–203.8154 s | 2.4889–5.0114 s | 1.3573–1.5647 s |
+| Median CPU time | 133.9688 s | **3.8906 s** | 4.0156 s |
+| Throughput (jobs/s) | 1,777 | 60,208 | **194,837** |
+| Reported search nodes | 1,440,583,644 | 2,882,728 | 2,882,728 |
+| Median peak process-tree commit | **28.08 MiB** | 29.26 MiB | 29.20 MiB |
+| Maximum measured peak commit | 28.18 MiB | 29.31 MiB | 29.28 MiB |
+
+**Winner on the published D1 workload: Claude.** At one worker, Claude was 33.89× faster (ChatGPT wall time divided by Claude wall time). Claude's four-worker configuration achieved a further 3.24× speedup, or 109.66× relative to the ChatGPT serial configuration. The latter is not an equal-worker comparison: ChatGPT D1 only supports one worker.
+
+The principal algorithmic difference is the parallel engine's forced moves, constraint elimination, degree-based and disjoint-set lower bounds, and selective delete/keep branching, rather than parallelism alone. Reported node counts differ by approximately 499.7×; the algorithms count search nodes differently, so that ratio is descriptive, not a calibrated measure of operations.
+
+### Verification and limits
+
+- All 15 timed trial records reconciled; four original completed records preserved and eleven remaining trials completed.
+- Independent post-run review checked all 864,000 retained output rows (one 288,000-row result per configuration), including order, every FOUND witness, node budgets, counts and published oracle status hashes. All five recorded output hashes in each group match the retained output; Claude's one- and four-worker files are byte-identical.
+- DEV-01 regression acceptance records indicate PASS for both engines. The supplemental Claude sprint records 16/16 passing gates and 912,000 soak jobs with zero wrong answers. The post-run review verified the supplemental manifest and recorded results; it did not independently rerun the native binaries or soak test.
+- Post-run review verified the outer audit manifest (7/7), resumed payload manifest (18/18), supplemental sprint manifest (49/49), source package hashes, workload hashes, pinned identities and recalculated medians.
+- Peak **committed memory** for the process tree is not physical peak RSS/working set. This is a public synthetic benchmark, not the original hidden scoring corpus or a general mathematical proof. The private audit and historical recovery material are intentionally excluded from this repository.
 
 ## Reproducibility
 
