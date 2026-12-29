@@ -8,3 +8,5 @@ publish = false
 
 [profile.release]
 overflow-checks = true
+lto = "fat"
+codegen-units = 1
