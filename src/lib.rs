@@ -2,6 +2,8 @@
 //! No RC12 target orders, solver, historical replay, or production claim.
 use std::collections::HashSet;
 
+pub mod batch;
+
 pub const MAX_ORDER: usize = 20;
 pub const MAX_NODES: u64 = 1_000_000;
 

@@ -1,3 +1,8 @@
+import sys
+if __name__=="__main__" and sys.argv[1:2]==["run"]:
+    # Before the other imports, which "run" does not need.
+    from .batch import main as run_main
+    sys.exit(run_main(sys.argv[2:]))
 import argparse,json
 from pathlib import Path
 from .native import run_native
@@ -6,7 +11,7 @@ from .verify import run_gate
 
 def main():
     p=argparse.ArgumentParser(description="RC13 development-only exact graph engine")
-    p.add_argument("command",choices=["demo","verify","reference"])
+    p.add_argument("command",choices=["demo","verify","reference"],help="or: run --input F --output F --threads N")
     p.add_argument("--input",type=Path,help="fresh synthetic JSON fixture for demo/reference")
     a=p.parse_args()
     n,edges,k=5,[(0,1),(0,2),(1,2),(3,4)],3
