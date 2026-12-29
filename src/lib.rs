@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 
 pub const MAX_ORDER: usize = 20;
+pub const BATCH_MAX_ORDER: usize = 30;
 pub const MAX_NODES: u64 = 1_000_000;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -25,6 +26,12 @@ fn bits(mut mask: u64) -> impl Iterator<Item = usize> {
 }
 pub fn analyze(n: usize, edges: &[(usize, usize)]) -> Result<GraphStats, String> {
     if n > MAX_ORDER { return Err("order outside synthetic scope (0..20)".into()); }
+    analyze_batch(n, edges)
+}
+
+/// Extended graph analysis, used only by the batch protocol.
+pub fn analyze_batch(n: usize, edges: &[(usize, usize)]) -> Result<GraphStats, String> {
+    if n > BATCH_MAX_ORDER { return Err("order outside batch scope (0..30)".into()); }
     let mut adj = vec![0_u64; n];
     let mut sorted = edges.to_vec();
     sorted.sort_unstable();
@@ -69,7 +76,13 @@ pub struct SearchResult { pub status: Status, pub nodes: u64 }
 // A complete branching algorithm: any feasible subset must omit at least one
 // vertex of each retained forbidden hyperedge. Memoize only fully ruled-out states.
 pub fn free_set(n: usize, edges: &[u64], k: usize, max_nodes: u64) -> Result<SearchResult, String> {
-    if n > MAX_ORDER || k > n || max_nodes > MAX_NODES { return Err("invalid search bounds".into()); }
+    if n > MAX_ORDER { return Err("invalid search bounds".into()); }
+    free_set_batch(n, edges, k, max_nodes)
+}
+
+/// Identical search and node accounting with the extended batch order bound.
+pub fn free_set_batch(n: usize, edges: &[u64], k: usize, max_nodes: u64) -> Result<SearchResult, String> {
+    if n > BATCH_MAX_ORDER || k > n || max_nodes > MAX_NODES { return Err("invalid search bounds".into()); }
     let all = (1_u64 << n)-1;
     if edges.iter().any(|&e| e & !all != 0) { return Err("hyperedge outside universe".into()); }
     let mut forbidden = edges.to_vec();

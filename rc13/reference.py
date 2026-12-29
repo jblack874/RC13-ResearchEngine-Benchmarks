@@ -5,8 +5,11 @@ MAX_ORDER = 20
 MAX_NODES = 1_000_000
 
 def validate(n, edges, k, budget):
-    if type(n) is not int or not 0 <= n <= MAX_ORDER:
-        raise ValueError("synthetic order must be 0..20")
+    return _validate(n, edges, k, budget, MAX_ORDER)
+
+def _validate(n, edges, k, budget, max_order):
+    if type(n) is not int or not 0 <= n <= max_order:
+        raise ValueError(f"synthetic order must be 0..{max_order}")
     if type(k) is not int or not 0 <= k <= n:
         raise ValueError("invalid target cardinality")
     if type(budget) is not int or not 0 <= budget <= MAX_NODES:
@@ -22,7 +25,14 @@ def validate(n, edges, k, budget):
     return sorted(pairs)
 
 def graph_reference(n, edges, k=0, budget=MAX_NODES):
-    pairs = set(validate(n, edges, k, budget))
+    return _graph_reference(n, edges, k, budget, MAX_ORDER)
+
+def graph_reference_batch(n, edges, k=0, budget=MAX_NODES):
+    """Independent combinations oracle with the batch-only order bound."""
+    return _graph_reference(n, edges, k, budget, 30)
+
+def _graph_reference(n, edges, k, budget, max_order):
+    pairs = set(_validate(n, edges, k, budget, max_order))
     def clique(vs):
         return all(e in pairs for e in combinations(vs,2))
     def bitmask(vs):

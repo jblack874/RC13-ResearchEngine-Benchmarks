@@ -1,0 +1,5 @@
+{"id":"triangle-and-edge","n":5,"edges":[[0,1],[0,2],[1,2],[3,4]],"k":3,"budget":100000}
+{"id":"order-30-empty","n":30,"edges":[],"k":30,"budget":1000000}
+{"id":"order-30-impossible","n":30,"edges":[[0,29]],"k":30,"budget":1000000}
+{"id":"budget-hold","n":30,"edges":[[0,29]],"k":30,"budget":1}
+{"id":"k4-not-applicable","n":30,"edges":[[0,1],[0,2],[0,29],[1,2],[1,29],[2,29]],"k":2,"budget":0}

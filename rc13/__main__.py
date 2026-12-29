@@ -6,9 +6,17 @@ from .verify import run_gate
 
 def main():
     p=argparse.ArgumentParser(description="RC13 development-only exact graph engine")
-    p.add_argument("command",choices=["demo","verify","reference"])
+    p.add_argument("command",choices=["demo","verify","reference","run"])
     p.add_argument("--input",type=Path,help="fresh synthetic JSON fixture for demo/reference")
+    p.add_argument("--output",type=Path,help="output JSONL for run")
+    p.add_argument("--threads",type=int,default=1,help="batch worker count; Delivery 1 supports 1")
     a=p.parse_args()
+    if a.command=="run":
+        if a.input is None or a.output is None: p.error("run requires --input and --output")
+        from .batch import run_file
+        run_file(a.input,a.output,a.threads)
+        return
+    if a.output is not None or a.threads != 1: p.error("--output and --threads are for run")
     n,edges,k=5,[(0,1),(0,2),(1,2),(3,4)],3
     budget=100_000
     if a.input:

@@ -36,6 +36,15 @@ fn run() -> Result<(),String> {
         n,g.degrees,g.triangle_counts,g.triangles,support,g.k4_free,maximal,status,witness,result.nodes);
     Ok(())
 }
+mod batch;
+
 fn main() {
-    if let Err(e)=run() { eprintln!("RC13_ERROR: {}",e); std::process::exit(2); }
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.as_slice() {
+        [] => run(),
+        [arg] if arg == "--batch" => batch::run(false),
+        [arg] if arg == "--profile-batch" => batch::run(true),
+        _ => Err("unknown argument".into()),
+    };
+    if let Err(e)=result { eprintln!("RC13_ERROR: {}",e); std::process::exit(2); }
 }
